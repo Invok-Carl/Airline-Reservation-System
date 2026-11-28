@@ -31,6 +31,26 @@
             <tbody id="empBody"></tbody>
         </table>
     </div>
+    <h2>Add a new employee</h2>
+    <form id="addForm">
+        <div>
+            <label for="firstName">First name</label>
+            <input id="firstName" type="text" required>
+        </div>
+        <div>
+            <label for="lastName">Last name</label>
+            <input id="lastName" type="text" required>
+        </div>
+        <div>
+            <label for="username">Username</label>
+            <input id="username" type="text" autocomplete="off" required>
+        </div>
+        <div>
+            <label for="password">Password (min 8 characters)</label>
+            <input id="password" type="password" autocomplete="new-password" minlength="8" required>
+        </div>
+        <button type="submit">Add employee</button>
+    </form>
     <div id="msg"></div>
 </div>
 
@@ -78,6 +98,44 @@
         body.appendChild(tr);
       });
     }
+
+      document.getElementById("addForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const msg = document.getElementById("msg");
+      msg.style.color = "#b91c1c";
+      msg.textContent = "";
+
+      const body = {
+        firstName: document.getElementById("firstName").value.trim(),
+        lastName: document.getElementById("lastName").value.trim(),
+        username: document.getElementById("username").value.trim(),
+        password: document.getElementById("password").value
+      };
+
+      try {
+        const res = await fetch("/api/employee-auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+
+        if (res.status === 409) {
+          msg.textContent = "This username is already taken.";
+          return;
+        }
+        if (!res.ok) {
+          msg.textContent = "Could not add the employee. Check the information.";
+          return;
+        }
+
+        msg.style.color = "#166534";
+        msg.textContent = "Employee added.";
+        e.target.reset();
+        loadEmployees();
+      } catch (err) {
+        msg.textContent = "Cannot reach the server.";
+      }
+    });
 
     loadEmployees();
 </script>
