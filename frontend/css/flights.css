@@ -644,3 +644,88 @@ a {
         width: 100%;
     }
 }
+    /* ========================================
+       Hero banner
+    ======================================== */
+
+    :root { --sky-1: #0b1f4d; --sky-2: #1d4ed8; --sky-3: #38bdf8; }
+
+    .hero-banner {
+        position: relative;
+        min-height: 270px;
+        padding: 52px 44px;
+        border-radius: 18px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        background:
+            url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201100%20320'%20preserveAspectRatio='xMaxYMid%20slice'%3E%0A%3Cg%20fill='white'%20opacity='.14'%3E%3Cellipse%20cx='880'%20cy='250'%20rx='170'%20ry='38'/%3E%3Cellipse%20cx='990'%20cy='235'%20rx='120'%20ry='34'/%3E%3Cellipse%20cx='700'%20cy='285'%20rx='150'%20ry='30'/%3E%3C/g%3E%0A%3Cg%20fill='white'%20opacity='.10'%3E%3Cellipse%20cx='520'%20cy='60'%20rx='130'%20ry='26'/%3E%3Cellipse%20cx='610'%20cy='48'%20rx='90'%20ry='24'/%3E%3Cellipse%20cx='1030'%20cy='70'%20rx='110'%20ry='24'/%3E%3C/g%3E%0A%3Cpath%20d='M560%20280%20Q760%2080%20940%20120'%20fill='none'%20stroke='white'%20stroke-opacity='.45'%20stroke-width='2.5'%20stroke-dasharray='4%2012'%20stroke-linecap='round'/%3E%0A%3Cg%20transform='translate(905%20100)%20rotate(-14)%20scale(.72)'%20fill='white'%3E%0A%3Cpath%20d='M0%2020%20Q10%206%2070%206%20L160%2013%20Q186%2020%20160%2027%20L70%2034%20Q10%2034%200%2020Z'/%3E%0A%3Cpath%20d='M78%2017%20L42%20-46%20L64%20-46%20L122%2014Z'/%3E%3Cpath%20d='M78%2023%20L42%2086%20L64%2086%20L122%2026Z'/%3E%0A%3Cpath%20d='M6%2017%20L-12%20-10%20L8%20-10%20L34%2015Z'/%3E%3Cpath%20d='M6%2023%20L-12%2050%20L8%2050%20L34%2025Z'/%3E%3C/g%3E%0A%3C/svg%3E") right center / cover no-repeat,
+            linear-gradient(120deg, var(--sky-1) 0%, var(--sky-2) 55%, var(--sky-3) 100%);
+        box-shadow: 0 14px 34px rgba(20, 33, 61, 0.22);
+    }
+
+    .hero-banner .hero-text { max-width: 520px; position: relative; z-index: 1; }
+    .hero-banner .eyebrow { color: #bfdbfe; }
+    .hero-banner h1 { color: #ffffff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); }
+    .hero-banner .hero-text > p:last-child { margin: 12px 0 0; color: #e0ecff; font-size: 17px; }
+
+    @media (max-width: 520px) {
+        .hero-banner { min-height: 220px; padding: 36px 24px; }
+    }
+
+    /* ========================================
+       Flight cards with picture
+    ======================================== */
+
+    .flight-card.has-photo {
+        padding: 0;
+        gap: 0;
+        overflow: hidden;
+        align-items: stretch;
+    }
+
+    .flight-card.has-photo .flight-info { padding: 22px 24px; }
+
+    .flight-card.has-photo .flight-actions {
+        padding: 22px 24px;
+        justify-content: center;
+    }
+
+    .flight-photo {
+        width: 150px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: #fff;
+    }
+
+    .photo-plane {
+        font-size: 42px;
+        line-height: 1;
+        transform: rotate(-20deg);
+        text-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .photo-date {
+        padding: 4px 11px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.22);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .photo-0 { background: linear-gradient(160deg, #0b1f4d, #2563eb); }
+    .photo-1 { background: linear-gradient(160deg, #9a3412, #f59e0b); }
+    .photo-2 { background: linear-gradient(160deg, #064e3b, #10b981); }
+    .photo-3 { background: linear-gradient(160deg, #4c1d95, #ec4899); }
+
+    @media (max-width: 520px) {
+        .flight-card.has-photo { flex-direction: column; }
+        .flight-photo { width: 100%; flex-direction: row; padding: 14px; }
+        .photo-plane { font-size: 28px; }
+        .flight-card.has-photo .flight-info { padding: 18px; }
+        .flight-card.has-photo .flight-actions { padding: 0 18px 18px; align-items: stretch; }
+    }
