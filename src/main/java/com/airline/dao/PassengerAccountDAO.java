@@ -39,6 +39,46 @@ public class PassengerAccountDAO {
         }
     }
 
+    public boolean updatePassengerAccount(Connection connection, PassengerAccount passengerAccount)
+    throws SQLException {
+        String sql = """
+                UPDATE PASSENGER_ACCOUNT
+                SET EMAIL = ?,
+                ACCOUNT_STATUS = ?
+                WHERE PASSENGER_ID = ?
+                """;
+        try(PreparedStatement statement = connection.prepareStatement(sql)){
+            statement.setString(1, passengerAccount.getEmail());
+            statement.setString(2, passengerAccount.getAccountStatus());
+            statement.setLong(3, passengerAccount.getPassengerId());
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    public PassengerAccount findByPassengerId(Connection connection, long passengerId) throws SQLException {
+        String sql = """
+                SELECT ACCOUNT_ID,
+                       PASSENGER_ID,
+                       EMAIL,
+                       PASSWORD_HASH,
+                       ACCOUNT_STATUS,
+                       CREATED_AT
+                FROM PASSENGER_ACCOUNT
+                WHERE PASSENGER_ID = ?
+                """;
+        try(PreparedStatement statement = connection.prepareStatement(sql)){
+            statement.setLong(1, passengerId);
+
+            try(ResultSet resultSet = statement.executeQuery()){
+
+                if(resultSet.next()){
+                    return mapRow(resultSet);
+                }
+                return null;
+            }
+        }
+    }
+
     public boolean existsByEmail(Connection connection, String email) throws SQLException {
         String sql = """
                 SELECT 1

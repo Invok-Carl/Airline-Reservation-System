@@ -22,11 +22,9 @@ public class AuthorizationService {
     public boolean canAddEmployee(Employee employee) {
         return isAdministrator(employee);
     }
-
     public boolean canManageEmployees(Employee employee) {
         return isAdministrator(employee);
     }
-
     public boolean canCreateReservation(Employee employee) {
         return isAdministrator(employee)
                 || isReservationAgent(employee);
@@ -44,5 +42,15 @@ public class AuthorizationService {
     public boolean canCheckInPassenger(Employee employee) {
         return isAdministrator(employee)
                 || isAirportStaff(employee);
+    }
+
+    public boolean canAddAircraft(Employee employee){
+        return isAdministrator(employee);
+    }
+    public boolean canUpdateAircraft(Employee employee){
+        return isAdministrator(employee);
+    }
+    public boolean canSeeAircraft(Employee employee){
+        return isAdministrator(employee) || isReservationAgent(employee) || isAirportStaff(employee);
     }
 }

@@ -36,6 +36,13 @@ public class AirlineHttpServer {
         );
 
         FlightService flightService = new FlightService();
+AircraftDAO aircraftDAO = new AircraftDAO();
+
+AircraftService aircraftService = new AircraftService(
+        aircraftDAO,
+        DatabaseConnection::getConnection,
+        new AuthorizationService()
+);
 
 
         PassengerDAO passengerDAO = new PassengerDAO();
@@ -81,7 +88,10 @@ public class AirlineHttpServer {
                 "/api/reservations",
                 new ReservationController(reservationService, passengerSessionManager)
         );
-
+        server.createContext(
+                "/api/tickets",
+                new TicketController(passengerSessionManager)
+        );
         server.createContext("/api/flights", new FlightController(
                 flightService,
                 seatService,
@@ -89,8 +99,29 @@ public class AirlineHttpServer {
                 authorizationService
         ));
 
+        RouteService routeService = new RouteService(new RouteDAO(), DatabaseConnection::getConnection);
+        server.createContext("/api/routes", new RouteController(
+                routeService,
+                employeeResolver,
+                authorizationService
+        ));
+        EmployeeManagementService employeeManagementService =
+                new EmployeeManagementService(new EmployeeDAO(), DatabaseConnection::getConnection);
+        server.createContext("/api/employees", new EmployeeController(
+                employeeManagementService,
+                employeeResolver,
+                authorizationService
+        ));
 
         ObjectMapper objectMapper = new ObjectMapper();
+server.createContext(
+        "/api/aircraft",
+        new AircraftController(
+                aircraftService,
+                employeeResolver,
+                objectMapper
+        )
+);
         server.createContext(
                 "/api/employee-auth",
                 new EmployeeAuthenticationController(
@@ -108,15 +139,21 @@ public class AirlineHttpServer {
                         passengerSessionManager
                 )
         );
+        PassengerController passengerController = new PassengerController(
+                passengerService,
+                objectMapper,
+                passengerResolver,
+                employeeResolver,
+                passengerAccountService,
+                passengerSessionManager
+        );
         server.createContext(
                 "/api/passengers",
-                new PassengerController(
-                        passengerService,
-                        objectMapper,
-                        passengerResolver,
-                        employeeResolver
-                )
+                passengerController
         );
+        server.createContext("/api/me/passengers",
+                passengerController
+                );
 
 
         // Serve HTML, CSS, JavaScript, and other static files.
@@ -196,11 +233,15 @@ public class AirlineHttpServer {
         );
         System.out.println(
                 "Flight page: http://localhost:" + PORT
-                        + "/index.html"
+                        + "/pages/flights.html"
         );
         System.out.println(
-                "Flights API: http://localhost:" + PORT
-                        + "/api/flights"
+                "Login page: http://localhost:" + PORT
+                        + "/pages/login.html"
+        );
+        System.out.println(
+                "Register page: http://localhost:" + PORT
+                        + "/pages/register.html"
         );
     }
 
