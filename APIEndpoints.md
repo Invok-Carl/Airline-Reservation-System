@@ -1,5 +1,5 @@
 ========================================================
-flights:
+## flights:
 ========================================================
 /api/flights
 1    GET /api/flights
@@ -35,7 +35,7 @@ flights:
     ) {}
 
 =========================================================================
-reservation API:
+## reservation API:
 =========================================================================
 api/reservations, all operations require a valid session
 1    POST api/reservatoins
@@ -57,7 +57,7 @@ api/reservations, all operations require a valid session
 3    DELETE /api/reservations/{id}/segments/{segmentId} -> remove a segment
 
 ==================================================================
-Employee Auth API:
+## Employee Auth API:
 ==================================================================
  /api/employee-auth
 1    POST api/employee-auth/login -> creates a session and returns a cookie
@@ -84,7 +84,7 @@ Employee Auth API:
         this.passwordHash = passwordHash;
     }
 ===================================================================
-Passenger Account auth:
+## Passenger Account auth:
 ===================================================================
  api/auth
     POST api/auth/register -> register and creates a session
@@ -104,13 +104,14 @@ Passenger Account auth:
     }
 
 ========================================================================
-Passengers API:
+## Passengers API:
 ==============================================================
 /api/passengers
     POST    api/passengers{passengerId} -> only admin/passengers with accounts are allowed
     PUT     api/passengers/{passengerId} -> admins/reservation agents, or passengers with accounts
                     (who have created the passenger in the first place) are allowed.
     accounts to whom the passenger belongs
+    GET /api/passengers         -> return all passengers belonging to the account
 
     NOTE: passenger ID must be provided in the URL.
     public Passenger(Long passengerId, String firstName, String lastName,

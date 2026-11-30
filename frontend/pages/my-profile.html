@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>My Profile | Ayoubi Airlines</title>
     <link rel="stylesheet" href="../css/passenger-pages.css">
+
     <style>
         .profile-head {
             display: flex;
@@ -16,6 +17,7 @@
             border-radius: 14px;
             background: linear-gradient(135deg, #eaf0ff, #ffffff);
         }
+
         .avatar {
             width: 72px;
             height: 72px;
@@ -29,8 +31,16 @@
             align-items: center;
             justify-content: center;
         }
-        .profile-head h2 { margin: 0 0 4px; font-size: 26px; }
-        .profile-head p { margin: 0; color: var(--muted); }
+
+        .profile-head h2 {
+            margin: 0 0 4px;
+            font-size: 26px;
+        }
+
+        .profile-head p {
+            margin: 0;
+            color: var(--muted);
+        }
 
         .panel {
             margin-bottom: 18px;
@@ -40,20 +50,100 @@
             background: var(--card);
             box-shadow: 0 2px 8px rgba(0, 0, 0, .05);
         }
+
         .panel h3 {
             margin: 0 0 16px;
             padding-bottom: 12px;
             border-bottom: 1px solid var(--border);
             font-size: 17px;
         }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-        .label { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-        .value { margin-top: 6px; font-size: 16px; font-weight: 600; word-break: break-word; }
 
-        #msg { margin-top: 8px; text-align: center; color: #b91c1c; font-weight: 600; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .label {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .value {
+            margin-top: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 6px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            font: inherit;
+            background: var(--card);
+            color: inherit;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .actions button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        #editBtn, #saveBtn {
+            background: #1a56db;
+            color: white;
+        }
+
+        #cancelBtn {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        #msg {
+            margin-top: 12px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        #msg.error {
+            color: #b91c1c;
+        }
+
+        #msg.success {
+            color: #15803d;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
     </style>
 </head>
+
 <body>
+
 <header class="topbar">
     <h1>My Profile</h1>
     <a href="/pages/passenger-dashboard.html">&larr; Dashboard</a>
@@ -63,79 +153,344 @@
 
     <section class="profile-head">
         <div class="avatar" id="avatar">?</div>
+
         <div>
             <h2 id="fullName">Loading...</h2>
             <p>Passenger account</p>
         </div>
     </section>
 
+    <div class="actions">
+        <button type="button" id="editBtn" hidden>Edit profile</button>
+        <button type="button" id="cancelBtn" hidden>Cancel</button>
+        <button type="button" id="saveBtn" hidden>Save changes</button>
+    </div>
+
     <section class="panel">
         <h3>Personal information</h3>
+
         <div class="grid">
-            <div><div class="label">First name</div><div class="value" id="firstName">-</div></div>
-            <div><div class="label">Last name</div><div class="value" id="lastName">-</div></div>
-            <div><div class="label">Date of birth</div><div class="value" id="dateOfBirth">-</div></div>
-            <div><div class="label">Gender</div><div class="value" id="gender">-</div></div>
-            <div><div class="label">Nationality</div><div class="value" id="nationality">-</div></div>
+            <div class="field">
+                <div class="label">First name</div>
+                <div class="value" id="firstName">-</div>
+            </div>
+
+            <div class="field">
+                <div class="label">Last name</div>
+                <div class="value" id="lastName">-</div>
+            </div>
+
+            <div class="field">
+                <div class="label">Date of birth</div>
+                <div class="value" id="dateOfBirth">-</div>
+            </div>
+
+            <div class="field">
+                <div class="label">Gender</div>
+                <div class="value" id="gender">-</div>
+            </div>
+
+            <div class="field">
+                <div class="label">Nationality</div>
+                <div class="value" id="nationality">-</div>
+            </div>
         </div>
     </section>
 
     <section class="panel">
         <h3>Contact</h3>
+
         <div class="grid">
-            <div><div class="label">Phone</div><div class="value" id="phone">-</div></div>
-            <div><div class="label">Email</div><div class="value" id="email">-</div></div>
-            <div><div class="label">Address</div><div class="value" id="address">-</div></div>
+            <div class="field">
+                <div class="label">Phone</div>
+                <div class="value" id="phone">-</div>
+            </div>
+
+            <div class="field">
+                <div class="label">Email</div>
+                <div class="value" id="email">-</div>
+            </div>
+
+            <div class="field">
+                <div class="label">Address</div>
+                <div class="value" id="address">-</div>
+            </div>
         </div>
     </section>
 
     <section class="panel">
         <h3>Passport</h3>
+
         <div class="grid">
-            <div><div class="label">Passport number</div><div class="value" id="passportNumber">-</div></div>
-            <div><div class="label">Passport expiry</div><div class="value" id="passportExpiry">-</div></div>
-            <div><div class="label">Passport country</div><div class="value" id="passportCountry">-</div></div>
+            <div class="field">
+                <div class="label">Passport number</div>
+                <div class="value" id="passportNumber">-</div>
+            </div>
+
+            <div class="field">
+                <div class="label">Passport expiry</div>
+                <div class="value" id="passportExpiry">-</div>
+            </div>
+
+            <div class="field">
+                <div class="label">Passport country</div>
+                <div class="value" id="passportCountry">-</div>
+            </div>
         </div>
     </section>
 
-    <div id="msg"></div>
+    <div id="msg" role="status" aria-live="polite"></div>
+
 </main>
 
 <script>
     const msg = document.getElementById("msg");
-    const fields = ["firstName", "lastName", "dateOfBirth", "gender", "nationality",
-                    "phone", "email", "address", "passportNumber", "passportExpiry", "passportCountry"];
+
+    const fields = [
+        "firstName", "lastName", "dateOfBirth", "gender", "nationality",
+        "phone", "email", "address", "passportNumber", "passportExpiry",
+        "passportCountry"
+    ];
+
+    let originalProfile = null;
+    let editing = false;
+
+    function showMessage(message, type) {
+        msg.textContent = message;
+        msg.className = type || "";
+    }
+
+    function setButtons(mode) {
+        document.getElementById("editBtn").hidden = mode !== "view";
+        document.getElementById("cancelBtn").hidden = mode !== "edit";
+        document.getElementById("saveBtn").hidden = mode !== "edit";
+    }
+
+    function updateHeader(profile) {
+        const first = (profile.firstName || "").trim();
+        const last = (profile.lastName || "").trim();
+
+        document.getElementById("fullName").textContent =
+            (first + " " + last).trim() || "My profile";
+
+        document.getElementById("avatar").textContent =
+            (first.charAt(0) + last.charAt(0)).toUpperCase() || "?";
+    }
+
+    function renderProfile(profile) {
+        fields.forEach(function (field) {
+            const element = document.getElementById(field);
+            element.textContent = profile[field] || "-";
+        });
+
+        updateHeader(profile);
+    }
+
+    function createInput(field, value) {
+        let input;
+
+        if (field === "gender") {
+            input = document.createElement("select");
+
+            ["", "Male", "Female", "Other"].forEach(function (optionValue) {
+                const option = document.createElement("option");
+                option.value = optionValue;
+                option.textContent = optionValue || "Select gender";
+                input.appendChild(option);
+            });
+
+            input.value = value || "";
+
+        } else {
+            input = document.createElement("input");
+
+            if (field === "dateOfBirth" || field === "passportExpiry") {
+                input.type = "date";
+            } else if (field === "email") {
+                input.type = "email";
+            } else if (field === "phone") {
+                input.type = "tel";
+            } else {
+                input.type = "text";
+            }
+
+            input.value = value || "";
+        }
+
+        input.id = field + "Input";
+        input.name = field;
+
+        return input;
+    }
+
+    function enableEditing() {
+        if (!originalProfile) return;
+
+        fields.forEach(function (field) {
+            const element = document.getElementById(field);
+            const input = createInput(field, originalProfile[field]);
+
+            element.replaceChildren(input);
+        });
+
+        editing = true;
+        setButtons("edit");
+        showMessage("", "");
+    }
+
+    function cancelEditing() {
+        editing = false;
+        renderProfile(originalProfile);
+        setButtons("view");
+        showMessage("", "");
+    }
+
+    function getUpdatedProfile() {
+        const updated = {};
+
+        fields.forEach(function (field) {
+            const input = document.getElementById(field + "Input");
+            updated[field] = input.value.trim();
+        });
+
+        return updated;
+    }
 
     async function loadProfile() {
         try {
-            const meRes = await fetch("/api/auth/me");
-            if (meRes.status === 401) { window.location.href = "login.html"; return; }
-            const me = await meRes.json();
-
-            const res = await fetch("/api/passengers/" + me.passengerId);
-            if (!res.ok) {
-                document.getElementById("fullName").textContent = "Profile unavailable";
-                msg.textContent = "Could not load profile.";
-                return;
-            }
-            const p = await res.json();
-
-            fields.forEach(function (f) {
-                document.getElementById(f).textContent = p[f] || "-";
+            const res = await fetch("/api/me/passengers", {
+                method: "GET",
+                credentials: "same-origin"
             });
 
-            const first = (p.firstName || "").trim();
-            const last = (p.lastName || "").trim();
-            document.getElementById("fullName").textContent = (first + " " + last).trim() || "My profile";
-            document.getElementById("avatar").textContent =
-                ((first.charAt(0) + last.charAt(0)).toUpperCase()) || "?";
+            if (res.status === 401) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            if (!res.ok) {
+                throw new Error("Could not load profile. HTTP " + res.status);
+            }
+
+            const profile = await res.json();
+
+            originalProfile = profile;
+            renderProfile(profile);
+
+            setButtons("view");
+
         } catch (err) {
-            document.getElementById("fullName").textContent = "Profile unavailable";
-            msg.textContent = "Cannot reach the server.";
+            document.getElementById("fullName").textContent =
+                "Profile unavailable";
+
+            showMessage(err.message || "Cannot reach the server.", "error");
         }
     }
 
+
+    async function saveProfile() {
+        if (!editing) return;
+
+        const saveBtn = document.getElementById("saveBtn");
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving...";
+
+        try {
+            const updatedProfile = getUpdatedProfile();
+
+            const res = await fetch("/api/me/passengers", {
+                method: "PUT",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(updatedProfile)
+            });
+
+            if (res.status === 401) {
+                window.location.href = "/pages/login.html";
+                return;
+            }
+
+            if (!res.ok) {
+                let errorMessage = "Failed to update profile.";
+
+                try {
+                    const errorData = await res.json();
+                    errorMessage =
+                        errorData.message ||
+                        errorData.error ||
+                        errorMessage;
+                } catch (_) {
+                    // Response did not contain JSON.
+                }
+
+                throw new Error(errorMessage);
+            }
+
+            let responseData = {};
+
+            if (res.status !== 204) {
+                const responseText = await res.text();
+
+                if (responseText.trim()) {
+                    responseData = JSON.parse(responseText);
+                }
+            }
+
+            // Email changed: backend invalidated the session.
+            if (responseData.requiresLogin === true) {
+                editing = false;
+
+                showMessage(
+                    responseData.message ||
+                    "Email updated. Please log in again.",
+                    "success"
+                );
+
+                setButtons("view");
+
+                setTimeout(function () {
+                    window.location.href = "/pages/login.html";
+                }, 2000);
+
+                return;
+            }
+
+            // Normal profile update.
+            const savedProfile =
+                responseData.passenger || responseData;
+
+            originalProfile = savedProfile;
+            editing = false;
+
+            renderProfile(originalProfile);
+            setButtons("view");
+
+            showMessage(
+                "Profile updated successfully.",
+                "success"
+            );
+
+        } catch (err) {
+            showMessage(
+                err.message || "Could not update profile.",
+                "error"
+            );
+
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "Save changes";
+        }
+    }
+
+
+    document.getElementById("editBtn").addEventListener("click", enableEditing);
+    document.getElementById("cancelBtn").addEventListener("click", cancelEditing);
+    document.getElementById("saveBtn").addEventListener("click", saveProfile);
+
     loadProfile();
 </script>
+
 </body>
 </html>

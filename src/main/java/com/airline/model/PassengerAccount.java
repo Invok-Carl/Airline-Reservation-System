@@ -24,7 +24,6 @@ public class PassengerAccount {
     public PassengerAccount(long passengerId,
                             String email, String passwordHash,
                             String accountStatus, LocalDateTime createdAt) {
-        this.accountId = accountId;
         this.passengerId = passengerId;
         this.email = email;
         this.passwordHash = passwordHash;

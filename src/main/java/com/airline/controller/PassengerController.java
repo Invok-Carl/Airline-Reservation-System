@@ -2,6 +2,8 @@ package com.airline.controller;
 
 import com.airline.model.Employee;
 import com.airline.model.Passenger;
+import com.airline.model.PassengerAccount;
+import com.airline.service.PassengerAccountService;
 import com.airline.service.PassengerService;
 import com.airline.util.http.HttpResponseUtil;
 import com.airline.util.security.EmployeeSessionManager;
@@ -47,6 +49,8 @@ public class PassengerController implements HttpHandler {
             HttpExchange,
             EmployeeSessionManager.Session
             > employeeResolver;
+    private final PassengerAccountService passengerAccountService;
+    PassengerSessionManager sessionManager;
 
 
     public PassengerController(
@@ -55,13 +59,17 @@ public class PassengerController implements HttpHandler {
             Function<HttpExchange, PassengerSessionManager.Session>
                     passengerResolver,
             Function<HttpExchange, EmployeeSessionManager.Session>
-                    employeeResolver
+                    employeeResolver,
+            PassengerAccountService passengerAccountService,
+            PassengerSessionManager sessionManager
     ) {
         this.passengerService = passengerService;
         this.objectMapper = objectMapper;
         this.responseUtil = new HttpResponseUtil(objectMapper);
         this.passengerResolver = passengerResolver;
         this.employeeResolver = employeeResolver;
+        this.passengerAccountService = passengerAccountService;
+        this.sessionManager = sessionManager;
     }
 
 
@@ -72,6 +80,8 @@ public class PassengerController implements HttpHandler {
         String method = exchange.getRequestMethod();
 
         try {
+            System.out.println("Request path: " + path);
+            System.out.println("Request method: " + method);
             // GET /api/passengers
             if (PASSENGERS_PATH.equals(path)) {
 
@@ -83,7 +93,22 @@ public class PassengerController implements HttpHandler {
 
                 return;
             }
-            // POST /api/passengers/{id}
+
+            // GET /api/me/passengers
+            if ("/api/me/passengers".equals(path)) {
+
+                if ("GET".equals(method)) {
+                    handleGetMyPassengers(exchange);
+                } else if ("PUT".equals(method)) {
+                    handleUpdateMyPassenger(exchange);
+                }else {
+                    responseUtil.sendMethodNotAllowed(exchange, "GET, PUT");
+                }
+
+                return;
+            }
+
+            // /api/passengers/{id}
             Matcher matcher = PASSENGER_PATH.matcher(path);
 
             if (matcher.matches()) {
@@ -127,11 +152,13 @@ public class PassengerController implements HttpHandler {
 
                 return;
             }
+
             responseUtil.sendError(
                     exchange,
                     404,
                     "Endpoint not found."
             );
+
 
         } catch (IOException exception) {
             // Do not attempt to send a second response here.
@@ -154,6 +181,94 @@ public class PassengerController implements HttpHandler {
                         "An internal server error occurred."
                 );
             }
+        }
+    }
+
+
+
+    private void handleUpdateMyPassenger(HttpExchange exchange) throws IOException {
+        PassengerSessionManager.Session passengerSession =
+                passengerResolver.apply(exchange);
+        if (passengerSession == null) {
+            responseUtil.sendError(
+                    exchange,
+                    401,
+                    "Authentication required."
+            );
+            return;
+        }
+
+        try {
+            String oldEmail = passengerAccountService
+                    .getAccountByPassengerId(passengerSession.passengerId())
+                    .getEmail();
+
+            Passenger passenger = readPassenger(
+                    exchange,
+                    passengerSession.passengerId()
+            );
+
+            passengerAccountService.updatePassengerAccount(passenger);
+
+            if (!oldEmail.equalsIgnoreCase(passenger.getEmail())) {
+                String token = extractSessionToken(exchange);
+                sessionManager.invalidateSession(token);
+
+                responseUtil.sendJson(exchange, 200, Map.of(
+                        "message", "Email updated. Please log in again.",
+                        "requiresLogin", true
+                ));
+                return;
+            }
+
+            responseUtil.sendJson(exchange, 200, passenger);
+
+        } catch (SQLException e) {
+            LOGGER.log(
+                    Level.SEVERE,
+                    "A database Error Occured.",
+                    e
+            );
+        } catch (IllegalAccessException e) {
+            LOGGER.log(
+                    Level.SEVERE,
+                    "No such Passenger Exists.",
+                    e
+            );
+        }
+    }
+
+    private void handleGetMyPassengers(HttpExchange exchange) throws IOException {
+        PassengerSessionManager.Session passengerSession =
+                passengerResolver.apply(exchange);
+        EmployeeSessionManager.Session employeeSession =
+                employeeResolver.apply(exchange);
+        if (passengerSession == null) {
+            responseUtil.sendError(
+                    exchange,
+                    401,
+                    "Authentication required."
+            );
+            return;
+        }
+        try{
+            long passengerId = passengerSession.passengerId();
+            Passenger passenger = passengerService.getPassengerById(passengerId);
+            responseUtil.sendJson(exchange, 200, passenger);
+        } catch (SQLException e) {
+            LOGGER.log(
+                    Level.SEVERE,
+                    "Failed to retrieve passenger" +
+                            "'s info",
+                    e
+            );
+            responseUtil.sendError(
+                    exchange,
+                    500,
+                    "Failed to retrieve passengers."
+            );
+            throw new RuntimeException(e);
+
         }
     }
 
@@ -441,6 +556,26 @@ public class PassengerController implements HttpHandler {
         return value.asText().trim();
     }
 
+    private String extractSessionToken(HttpExchange exchange) {
+        String cookieHeader =
+                exchange.getRequestHeaders().getFirst("Cookie");
+
+        if (cookieHeader == null || cookieHeader.isBlank()) {
+            return null;
+        }
+
+        for (String cookie : cookieHeader.split(";")) {
+            String[] parts = cookie.trim().split("=", 2);
+
+            if (parts.length == 2
+                    && parts[0].equals(
+                    PassengerSessionManager.COOKIE_NAME)) {
+                return parts[1];
+            }
+        }
+
+        return null;
+    }
 
     private LocalDate requiredDate(
             JsonNode body,

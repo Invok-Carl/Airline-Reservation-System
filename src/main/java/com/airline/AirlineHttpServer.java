@@ -139,15 +139,21 @@ server.createContext(
                         passengerSessionManager
                 )
         );
+        PassengerController passengerController = new PassengerController(
+                passengerService,
+                objectMapper,
+                passengerResolver,
+                employeeResolver,
+                passengerAccountService,
+                passengerSessionManager
+        );
         server.createContext(
                 "/api/passengers",
-                new PassengerController(
-                        passengerService,
-                        objectMapper,
-                        passengerResolver,
-                        employeeResolver
-                )
+                passengerController
         );
+        server.createContext("/api/me/passengers",
+                passengerController
+                );
 
 
         // Serve HTML, CSS, JavaScript, and other static files.

@@ -5,6 +5,7 @@ import com.airline.dao.PassengerAccountDAO;
 import com.airline.dao.PassengerDAO;
 import com.airline.model.Passenger;
 import com.airline.model.PassengerAccount;
+import com.airline.util.connection.ConnectionProvider;
 import com.airline.util.connection.DatabaseConnection;
 import com.airline.util.security.PasswordHasher;
 
@@ -177,4 +178,29 @@ public class PassengerAccountService {
             return account;
         }
     }
+
+
+    public PassengerAccount getAccountByPassengerId(long passengerId)
+    throws SQLException {
+        try(Connection connection = DatabaseConnection.getConnection()){
+            return passengerAccountDAO.findByPassengerId(connection, passengerId);
+        }
+
+    }
+
+    public boolean updatePassengerAccount(Passenger passenger) throws SQLException, IllegalAccessException {
+        try(Connection connection = DatabaseConnection.getConnection()){
+            PassengerAccount passengerAccount =
+                    passengerAccountDAO.findByPassengerId(connection, passenger.getPassengerId());
+            if(passengerAccount == null){
+                throw new IllegalAccessException("You do not have an account");
+            }
+            passenger.setEmail(passenger.getEmail().trim().toLowerCase(Locale.ROOT));
+            passengerAccount.setEmail(passenger.getEmail());
+            passengerAccountDAO.updatePassengerAccount(connection, passengerAccount);
+            passengerDAO.updatePassengerById(connection, passenger);
+            return true;
+        }
+    }
+
 }
