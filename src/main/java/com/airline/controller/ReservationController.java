@@ -239,8 +239,7 @@ public class ReservationController implements HttpHandler {
             segments.add(segment);
         }
 
-        // The authenticated account ID comes from the session,
-        // never from the request body.
+        // The authenticiated account ID comes from the session
         long reservationId =
                 reservationService.createReservation(
                         accountId,
@@ -357,7 +356,7 @@ public class ReservationController implements HttpHandler {
             return null;
         }
 
-        // Validate the opaque token against server-side session storage.
+        // Validate the token against server-side session storage.
         return sessionManager.getSession(token);
     }
 

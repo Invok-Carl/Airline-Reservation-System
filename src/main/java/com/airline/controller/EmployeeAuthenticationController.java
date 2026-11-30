@@ -185,7 +185,6 @@ public class EmployeeAuthenticationController implements HttpHandler {
 
         LoginRequest request;
 
-        // 1. Parse the incoming JSON.
         try {
             request = objectMapper.readValue(
                     exchange.getRequestBody(),
@@ -193,7 +192,6 @@ public class EmployeeAuthenticationController implements HttpHandler {
             );
 
         } catch (JsonProcessingException exception) {
-            // Invalid JSON or JSON that cannot be mapped to LoginRequest.
             LOGGER.log(
                     Level.WARNING,
                     "Invalid JSON received by the login endpoint.",
@@ -334,9 +332,7 @@ public class EmployeeAuthenticationController implements HttpHandler {
         employee.put("position", session.position());
         employee.put("expiresAt", session.expiresAt());
 
-        // Use the authenticated employee's position to determine permissions.
-        // These permissions are for frontend display only.
-        // Backend endpoints must independently enforce authorization.
+
         Employee roleHolder = new Employee(
                 session.employeeId(),
                 null,

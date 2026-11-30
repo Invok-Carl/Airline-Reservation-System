@@ -172,8 +172,6 @@ public class PassengerController implements HttpHandler {
                     exception
             );
 
-            // A response might already have been committed.
-            // Only attempt a 500 if it has not been committed.
             if (exchange.getResponseCode() == -1) {
                 responseUtil.sendError(
                         exchange,

@@ -110,9 +110,6 @@ public class FlightController implements HttpHandler {
         }
     }
 
-    // --------------------------------------------------
-    // GET endpoints
-    // --------------------------------------------------
 
     private void handleGet(HttpExchange exchange)
             throws SQLException, IOException {
@@ -265,9 +262,6 @@ public class FlightController implements HttpHandler {
         );
     }
 
-    // --------------------------------------------------
-    // POST /api/flights
-    // --------------------------------------------------
 
     private void handlePost(HttpExchange exchange)
             throws IOException, SQLException {
@@ -281,19 +275,7 @@ public class FlightController implements HttpHandler {
             return;
         }
 
-        /*
-         * STEP 1:
-         * Extract the session token from the HTTP Cookie header.
-         */
 
-
-        /*
-         * STEP 2:
-         * Validate the token against the server-side session map.
-         *
-         * getSession() returns null when the token is missing,
-         * unknown, or expired.
-         */
         EmployeeSessionManager.Session session =
                 employeeResolver.apply(exchange);
 
@@ -304,13 +286,6 @@ public class FlightController implements HttpHandler {
             return;
         }
 
-        /*
-         * STEP 3:
-         * Construct the Employee object from the validated session.
-         *
-         * These values come from server-side session data,
-         * not from the incoming JSON request.
-         */
         Employee employee = new Employee(
                 session.employeeId(),
                 null,
@@ -323,10 +298,6 @@ public class FlightController implements HttpHandler {
                 null
         );
 
-        /*
-         * STEP 4:
-         * Check whether this employee can add flights.
-         */
         if (!authorizationService.canAddFlight(employee)) {
             responseUtil.sendJson(exchange, 403, Map.of(
                     "error",
@@ -335,19 +306,11 @@ public class FlightController implements HttpHandler {
             return;
         }
 
-        /*
-         * STEP 5:
-         * Parse the flight data from the JSON request body.
-         */
         AddFlightRequest request = objectMapper.readValue(
                 exchange.getRequestBody(),
                 AddFlightRequest.class
         );
 
-        /*
-         * STEP 6:
-         * Validate the request.
-         */
         if (request.flight_date() == null
                 || request.schedule_id() <= 0
                 || request.flight_status() == null
@@ -381,10 +344,6 @@ public class FlightController implements HttpHandler {
             );
         }
 
-        /*
-         * STEP 7:
-         * Create the Flight object.
-         */
         Flight flight = new Flight(
                 request.flight_date(),
                 request.aircraft_id(),
@@ -394,33 +353,14 @@ public class FlightController implements HttpHandler {
                 request.schedule_id()
         );
 
-        /*
-         * STEP 8:
-         * Pass the authenticated employee and flight to the service.
-         *
-         * The service performs the flight-creation operation.
-         */
         long flightId = flightService.addFlight(employee, flight);
 
-        /*
-         * STEP 9:
-         * Return HTTP 201 Created.
-         */
         responseUtil.sendJson(exchange, 201, Map.of(
                 "message", "Flight created successfully.",
                 "flightId", flightId
         ));
     }
 
-    // --------------------------------------------------
-    // Session cookie handling
-    // --------------------------------------------------
-
-
-
-    // --------------------------------------------------
-    // Helpers
-    // --------------------------------------------------
 
     private long extractFlightId(
             String path,
