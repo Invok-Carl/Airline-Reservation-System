@@ -186,12 +186,18 @@
 
 </main>
 
-
 <footer class="site-footer">
     <p>Ayoubi Airlines</p>
 </footer>
-
-</body>
-</html>
+<script>
+    fetch("/api/employee-auth/me", { credentials: "same-origin" })
+        .then(function (res) {
+            var link = document.querySelector('a[href="/pages/passenger-dashboard.html"]');
+            if (res.ok && link) {
+                link.href = "/pages/employee-dashboard.html";
+            }
+        })
+        .catch(function () {});
+</script>
 </body>
 </html>
