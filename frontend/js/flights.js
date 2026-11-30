@@ -123,77 +123,89 @@ document.addEventListener("DOMContentLoaded", () => {
     // RENDER FLIGHTS
     // -----------------------------------------
 
+    function renderFlights() {
 
-function renderFlights() {
+        flightList.replaceChildren();
 
-    flightList.replaceChildren();
+        resultsCount.textContent =
+            `${flights.length} flight${flights.length === 1 ? "" : "s"}`;
 
-    resultsCount.textContent =
-        `${flights.length} flight${flights.length === 1 ? "" : "s"}`;
+        emptyState.classList.toggle("hidden", flights.length !== 0);
 
-    emptyState.classList.toggle("hidden", flights.length !== 0);
+        const make = (tag, className, text) => {
+            const element = document.createElement(tag);
+            if (className) element.className = className;
+            if (text !== undefined) element.textContent = text;
+            return element;
+        };
 
-    flights.forEach(flight => {
+        flights.forEach((flight, index) => {
 
-        const card = document.createElement("article");
-        card.className = "flight-card";
+            const card = make("article", "flight-card has-photo");
 
-        const heading = document.createElement("h3");
-        heading.textContent = `Flight ${flight.flightId}`;
+            // Picture panel
+            const photo = make("div", `flight-photo photo-${index % 4}`);
+            photo.setAttribute("aria-hidden", "true");
+            photo.append(
+                make("span", "photo-plane", "\u2708\uFE0E"),
+                make("span", "photo-date", formatDate(flight.flightDate))
+            );
 
-        const route = document.createElement("p");
-        route.textContent =
-            `${flight.departureAirport} → ${flight.arrivalAirport}`;
+            // Flight information
+            const info = make("div", "flight-info");
+            info.append(make("h3", "", `Flight ${flight.flightId}`));
 
-        const date = document.createElement("p");
-        date.textContent =
-            `Date: ${formatDate(flight.flightDate)}`;
+            const from = make("div", "flight-location");
+            from.append(
+                make("strong", "", flight.departureAirport || "N/A"),
+                make("span", "", `Departs ${flight.schedDeparture || "N/A"}`)
+            );
 
-        const departure = document.createElement("p");
-        departure.textContent =
-            `Departure: ${flight.schedDeparture || "N/A"}`;
+            const to = make("div", "flight-location");
+            to.append(
+                make("strong", "", flight.arrivalAirport || "N/A"),
+                make("span", "", `Arrives ${flight.schedArrival || "N/A"}`)
+            );
 
-        const arrival = document.createElement("p");
-        arrival.textContent =
-            `Arrival: ${flight.schedArrival || "N/A"}`;
+            const route = make("div", "flight-route");
+            route.append(from, make("span", "flight-route-arrow", "\u2192"), to);
+            info.append(route);
 
-        const status = document.createElement("p");
-        status.textContent =
-            `Status: ${flight.flightStatus || "Unknown"}`;
+            // Status and button
+            const statusText = flight.flightStatus || "Unknown";
+            const status = make(
+                "span",
+                `flight-status ${statusText.toLowerCase().replace(/\s+/g, "-")}`,
+                statusText
+            );
 
-        const addButton = document.createElement("button");
+            const addButton = make("button", "button button-primary");
+            addButton.type = "button";
 
-        addButton.type = "button";
-        addButton.className = "button button-primary";
+            const alreadySelected = isFlightSelected(flight.flightId);
 
-        const alreadySelected = isFlightSelected(flight.flightId);
+            addButton.textContent = alreadySelected
+                ? "Added to reservation"
+                : "Add flight";
 
-        addButton.textContent = alreadySelected
-            ? "Added to reservation"
-            : "Add flight";
+            addButton.disabled = alreadySelected;
 
-        addButton.disabled = alreadySelected;
+            if (alreadySelected) {
+                addButton.classList.add("selected");
+            }
 
-        addButton.addEventListener("click", () => {
-            selectFlight(flight);
+            addButton.addEventListener("click", () => {
+                selectFlight(flight);
+            });
+
+            const actions = make("div", "flight-actions");
+            actions.append(status, addButton);
+
+            card.append(photo, info, actions);
+            flightList.appendChild(card);
+
         });
-
-        card.append(
-            heading,
-            route,
-            date,
-            departure,
-            arrival,
-            status,
-            addButton
-        );
-
-        flightList.appendChild(card);
-
-    });
-}
-
-
+    }
 
     // -----------------------------------------
     // ADD FLIGHT TO RESERVATION
