@@ -83,6 +83,12 @@ public class PassengerService {
         }
     }
 
+    public Passenger getPassengerById(long passngerId) throws SQLException {
+        try(Connection connection = connectionProvider.getConnection()){
+            return passengerDAO.getPassengerById(connection, passngerId);
+        }
+    }
+
 
     private boolean AccountOwnsPassenger(Connection con, Passenger passenger, long createdBy)
     throws SQLException {
@@ -91,6 +97,8 @@ public class PassengerService {
         if(desired != null && desired.getCreatedBy() == createdBy) return true;
         return false;
     }
+
+
 
 
 }
