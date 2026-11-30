@@ -379,6 +379,7 @@ function renderSelectedFlights() {
         }
 
         reservation.flights = [];
+        reservation.passengers = [];
 
         ReservationStorage.save(reservation);
 
