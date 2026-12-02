@@ -196,6 +196,29 @@ public class TicketDAO {
         }
     }
 
+    public void voidTicketsByReservationId(
+            Connection connection,
+            long reservationId
+    ) throws SQLException {
+
+        String sql = """
+            UPDATE TICKET
+            SET STATUS = 'CANCELLED'
+            WHERE SEGMENT_ID IN (
+                SELECT SEGMENT_ID
+                FROM BOOKING_SEGMENT
+                WHERE RESERVATION_ID = ?
+            )
+            AND STATUS = 'ISSUED'
+            """;
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setLong(1, reservationId);
+            statement.executeUpdate();
+        }
+    }
+
     public boolean deleteTicket(Connection connection, long ticketId)
             throws SQLException {
 

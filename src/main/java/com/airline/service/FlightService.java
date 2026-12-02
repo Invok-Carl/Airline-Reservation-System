@@ -10,7 +10,9 @@ import com.airline.util.connection.DatabaseConnection;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
@@ -168,7 +170,8 @@ public class FlightService {
         if (flight.getActualDeparture() != null
                 && flight.getActualArrival() != null
                 && !flight.getActualArrival()
-                .isAfter(flight.getActualDeparture())) {
+                .isAfter(flight.getActualDeparture()) ||
+                flight.getFlightDate().isAfter(LocalDate.now())) {
             throw new IllegalArgumentException(
                     "Actual arrival must be later than actual departure."
             );

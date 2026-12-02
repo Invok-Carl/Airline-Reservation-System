@@ -10,6 +10,8 @@ public class Ticket {
     private LocalDateTime issueDate;
     private String status;
 
+
+
     public Ticket(String ticketNumber, long segmentId,
                   LocalDateTime issueDate, String status) {
         this.ticketNumber = ticketNumber;

@@ -2,142 +2,1186 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Manage Employees</title>
-    <link rel="stylesheet" href="../css/admin-pages.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management | Airline Reservation System</title>
+
     <style>
-        .box { max-width: 1000px; }
-        .table-wrap { overflow-x: auto; }
-           .badge { display: inline-block; padding: 4px 12px; border-radius: 999px;
-           font-size: 12px; font-weight: 700; letter-spacing: .03em; }
-        .badge-active { background: #dcfce7; color: #166534; }
-        .badge-inactive { background: #fee2e2; color: #991b1b; }
-        .badge-other { background: #e5e7eb; color: #374151; }
+        :root {
+            --primary: #174ea6;
+            --primary-dark: #123d82;
+            --background: #f4f6fa;
+            --surface: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --success: #15803d;
+            --warning: #b45309;
+            --danger: #dc2626;
+            --shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .page-container {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            margin-bottom: 7px;
+        }
+
+        .page-header p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .primary-btn {
+            border: none;
+            background: var(--primary);
+            color: white;
+            padding: 11px 17px;
+            border-radius: 7px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .primary-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .secondary-btn {
+            background: white;
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px 15px;
+            border-radius: 7px;
+        }
+
+        .secondary-btn:hover {
+            background: #f9fafb;
+        }
+
+        .danger-btn {
+            background: #fff;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            padding: 8px 11px;
+            border-radius: 6px;
+        }
+
+        .danger-btn:hover {
+            background: #fef2f2;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card .stat-label {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 27px;
+            font-weight: 700;
+        }
+
+        .stat-card .stat-description {
+            margin-top: 7px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .toolbar {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .toolbar input,
+        .toolbar select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: white;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(23, 78, 166, 0.1);
+        }
+
+        .table-container {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .table-header {
+            padding: 19px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table-header h2 {
+            font-size: 17px;
+        }
+
+        .table-header span {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 15px 18px;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        th {
+            background: #f9fafb;
+            color: #4b5563;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        tbody tr:hover {
+            background: #fafcff;
+        }
+
+        .employee-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .employee-email {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-inactive {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-terminated {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .position-badge {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+        }
+
+        .action-btn {
+            border: 1px solid var(--border);
+            background: white;
+            padding: 7px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .action-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .empty-state,
+        .loading-state {
+            text-align: center;
+            color: var(--muted);
+            padding: 45px 20px;
+        }
+
+        .message {
+            display: none;
+            padding: 12px 15px;
+            margin-bottom: 17px;
+            border-radius: 7px;
+            font-size: 13px;
+        }
+
+        .message.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .message.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Modal */
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 650px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            padding: 21px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 19px;
+        }
+
+        .close-btn {
+            border: none;
+            background: transparent;
+            font-size: 25px;
+            color: var(--muted);
+            line-height: 1;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            outline: none;
+        }
+
+        .form-help {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .modal-footer {
+            padding: 17px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .readonly-field {
+            background: #f9fafb;
+            color: var(--muted);
+        }
+
+        @media (max-width: 900px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .toolbar {
+                flex-wrap: wrap;
+            }
+
+            .search-box {
+                flex-basis: 100%;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .page-container {
+                padding: 18px 12px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .stats-grid {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 14px;
+            }
+
+            .stat-card .stat-value {
+                font-size: 23px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full-width {
+                grid-column: auto;
+            }
+        }
     </style>
 </head>
-<body>
-<div class="box">
-    <a href="employee-dashboard.html">&larr; Back to dashboard</a>
-    <h1>Manage Employees</h1>
 
-    <div class="table-wrap">
-        <table>
-            <thead>
-            <tr>
-                <th>ID</th><th>Name</th><th>Position</th><th>Phone</th>
-                <th>Email</th><th>Username</th><th>Status</th>
-            </tr>
-            </thead>
-            <tbody id="empBody"></tbody>
-        </table>
+<body>
+<main class="page-container">
+
+    <header class="page-header">
+        <div>
+            <h1>Employee Management</h1>
+            <p>Manage airline employees, their positions, and employment status.</p>
+        </div>
+
+        <button class="primary-btn" id="add-employee-btn">
+            + Add Employee
+        </button>
+    </header>
+
+    <div id="message" class="message" role="alert"></div>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Employees</div>
+            <div class="stat-value" id="total-employees">0</div>
+            <div class="stat-description">All registered employees</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Active Employees</div>
+            <div class="stat-value" id="active-employees">0</div>
+            <div class="stat-description">Currently active</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Inactive Employees</div>
+            <div class="stat-value" id="inactive-employees">0</div>
+            <div class="stat-description">Currently inactive</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Terminated Employees</div>
+            <div class="stat-value" id="terminated-employees">0</div>
+            <div class="stat-description">Employment terminated</div>
+        </div>
+    </section>
+
+    <section class="toolbar">
+        <div class="search-box">
+            <input
+                    type="search"
+                    id="search-input"
+                    placeholder="Search by name, email, username, or ID..."
+            >
+        </div>
+
+        <select id="position-filter">
+            <option value="">All Positions</option>
+            <option value="ADMINISTRATOR">Administrator</option>
+            <option value="RESERVATION_AGENT">Reservation Agent</option>
+            <option value="AIRPORT_STAFF">Airport Staff</option>
+        </select>
+
+        <select id="status-filter">
+            <option value="">All Employment Statuses</option>
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+            <option value="TERMINATED">Terminated</option>
+        </select>
+
+        <button class="secondary-btn" id="refresh-btn">Refresh</button>
+    </section>
+
+    <section class="table-container">
+        <div class="table-header">
+            <h2>Employees</h2>
+            <span id="employee-count">0 employees</span>
+        </div>
+
+        <div class="table-scroll">
+            <table>
+                <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Employee ID</th>
+                    <th>Username</th>
+                    <th>Position</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody id="employee-table-body">
+                <tr>
+                    <td colspan="7" class="loading-state">Loading employees...</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<!-- Add / Edit Employee Modal -->
+<div class="modal-overlay" id="employee-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="modal-title">Add Employee</h2>
+            <button class="close-btn" id="close-modal-btn" aria-label="Close">&times;</button>
+        </div>
+
+        <form id="employee-form">
+            <div class="modal-body">
+                <div class="form-grid">
+
+                    <div class="form-group" id="employee-id-group">
+                        <label for="employee-id">Employee ID *</label>
+                        <input
+                                type="number"
+                                id="employee-id"
+                                min="1"
+                                required
+                                placeholder="Enter employee ID"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="position">Position *</label>
+                        <select id="position" required>
+                            <option value="">Select position</option>
+                            <option value="ADMINISTRATOR">Administrator</option>
+                            <option value="RESERVATION_AGENT">Reservation Agent</option>
+                            <option value="AIRPORT_STAFF">Airport Staff</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="first-name">First Name *</label>
+                        <input type="text" id="first-name" required maxlength="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="last-name">Last Name *</label>
+                        <input type="text" id="last-name" required maxlength="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone *</label>
+                        <input type="tel" id="phone" required maxlength="30">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" required maxlength="254">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="username">Username *</label>
+                        <input type="text" id="username" required maxlength="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="employment-status">Employment Status *</label>
+                        <select id="employment-status" required>
+                            <option value="ACTIVE">Active</option>
+                            <option value="INACTIVE">Inactive</option>
+                            <option value="TERMINATED">Terminated</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width" id="password-group">
+                        <label for="password">Initial Password *</label>
+                        <input
+                                type="password"
+                                id="password"
+                                autocomplete="new-password"
+                                minlength="8"
+                                placeholder="Enter an initial password"
+                        >
+                        <span class="form-help">
+                            The current controller expects a passwordHash field.
+                            This page sends the entered value as passwordHash only
+                            as a temporary integration measure. Do not use this
+                            approach in production.
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn" id="cancel-btn">Cancel</button>
+                <button type="submit" class="primary-btn" id="save-btn">Save Employee</button>
+            </div>
+        </form>
     </div>
-    <h2>Add a new employee</h2>
-    <form id="addForm">
-        <div>
-            <label for="firstName">First name</label>
-            <input id="firstName" type="text" required>
-        </div>
-        <div>
-            <label for="lastName">Last name</label>
-            <input id="lastName" type="text" required>
-        </div>
-        <div>
-            <label for="username">Username</label>
-            <input id="username" type="text" autocomplete="off" required>
-        </div>
-        <div>
-            <label for="password">Password (min 8 characters)</label>
-            <input id="password" type="password" autocomplete="new-password" minlength="8" required>
-        </div>
-        <button type="submit">Add employee</button>
-    </form>
-    <div id="msg"></div>
 </div>
 
 <script>
-    async function loadEmployees() {
-      const res = await fetch("/api/employees");
-     if (res.status === 401) { window.location.href = "login.html"; return; }
-      if (res.status === 403) {
-        document.querySelector(".box").innerHTML =
-          '<a href="employee-dashboard.html">&larr; Back</a><h1>Access denied</h1><p>Only an administrator can manage employees.</p>';
-        return;
-      }
-      if (!res.ok) {
-        document.getElementById("msg").textContent = "Could not load employees.";
-        return;
-      }
-      const employees = await res.json();
-      const body = document.getElementById("empBody");
-      body.innerHTML = "";
-      employees.forEach(function (e) {
-        const tr = document.createElement("tr");
-        const values = [
-          e.employeeId,
-          (e.firstName || "") + " " + (e.lastName || ""),
-          e.position,
-          e.phone || "-",
-          e.email || "-",
-          e.userName || "-",
-          e.employmentStatus
-        ];
-                values.forEach(function (v, i) {
-          const td = document.createElement("td");
-          if (i === 6) {
-            const badge = document.createElement("span");
-            const kind = v === "ACTIVE" ? "badge-active"
-                       : v === "INACTIVE" ? "badge-inactive" : "badge-other";
-            badge.className = "badge " + kind;
-            badge.textContent = v;
-            td.appendChild(badge);
-          } else {
-            td.textContent = v;
-          }
-          tr.appendChild(td);
-        });
-        body.appendChild(tr);
-      });
+    document.addEventListener("DOMContentLoaded", () => {
+        const API_BASE = "/api";
+
+        const elements = {
+            tableBody: document.getElementById("employee-table-body"),
+            employeeCount: document.getElementById("employee-count"),
+
+            totalEmployees: document.getElementById("total-employees"),
+            activeEmployees: document.getElementById("active-employees"),
+            inactiveEmployees: document.getElementById("inactive-employees"),
+            terminatedEmployees: document.getElementById("terminated-employees"),
+
+            searchInput: document.getElementById("search-input"),
+            positionFilter: document.getElementById("position-filter"),
+            statusFilter: document.getElementById("status-filter"),
+
+            refreshBtn: document.getElementById("refresh-btn"),
+            addEmployeeBtn: document.getElementById("add-employee-btn"),
+
+            modal: document.getElementById("employee-modal"),
+            modalTitle: document.getElementById("modal-title"),
+            form: document.getElementById("employee-form"),
+            message: document.getElementById("message"),
+
+            employeeId: document.getElementById("employee-id"),
+            employeeIdGroup: document.getElementById("employee-id-group"),
+            firstName: document.getElementById("first-name"),
+            lastName: document.getElementById("last-name"),
+            position: document.getElementById("position"),
+            phone: document.getElementById("phone"),
+            email: document.getElementById("email"),
+            username: document.getElementById("username"),
+            employmentStatus: document.getElementById("employment-status"),
+            password: document.getElementById("password"),
+            passwordGroup: document.getElementById("password-group"),
+
+            saveBtn: document.getElementById("save-btn")
+        };
+
+        let employees = [];
+        let editingEmployeeId = null;
+
+        // --------------------------------------------------
+        // API
+        // --------------------------------------------------
+
+        async function apiRequest(url, options = {}) {
+            const response = await fetch(url, {
+                credentials: "same-origin",
+                ...options,
+                headers: {
+                    ...(options.body ? { "Content-Type": "application/json" } : {}),
+                    ...options.headers
+                }
+            });
+
+            const responseText = await response.text();
+
+            let data = null;
+
+            if (responseText) {
+                try {
+                    data = JSON.parse(responseText);
+                } catch {
+                    data = responseText;
+                }
+            }
+
+            if (!response.ok) {
+                const errorMessage =
+                    data && typeof data === "object"
+                        ? data.message || data.error || `Request failed (${response.status})`
+                        : data || `Request failed (${response.status})`;
+
+                throw new Error(errorMessage);
+            }
+
+            return data;
+        }
+
+        async function loadEmployees() {
+            showTableLoading();
+
+            try {
+                const data = await apiRequest(`${API_BASE}/employees`);
+
+                employees = Array.isArray(data)
+                    ? data
+                    : data?.employees || [];
+
+                updateStatistics();
+                renderEmployees();
+
+            } catch (error) {
+                employees = [];
+                updateStatistics();
+
+                elements.tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            ${escapeHtml(error.message)}
+                        </td>
+                    </tr>
+                `;
+
+                elements.employeeCount.textContent = "Unable to load employees";
+                showMessage(error.message, "error");
+            }
+        }
+
+        async function loadEmployeeById(employeeId) {
+            return await apiRequest(
+                `${API_BASE}/employees/${encodeURIComponent(employeeId)}`
+            );
+        }
+
+        async function createEmployee(employeeData) {
+            return await apiRequest(`${API_BASE}/employees`, {
+                method: "POST",
+                body: JSON.stringify(employeeData)
+            });
+        }
+
+        async function updateEmployee(employeeId, employeeData) {
+            return await apiRequest(
+                `${API_BASE}/employees/${encodeURIComponent(employeeId)}`,
+                {
+                    method: "PUT",
+                    body: JSON.stringify(employeeData)
+                }
+            );
+        }
+
+        // --------------------------------------------------
+        // Rendering
+        // --------------------------------------------------
+
+        function updateStatistics() {
+            const activeCount = employees.filter(
+                employee => employee.employmentStatus === "ACTIVE"
+            ).length;
+
+            const inactiveCount = employees.filter(
+                employee => employee.employmentStatus === "INACTIVE"
+            ).length;
+
+            const terminatedCount = employees.filter(
+                employee => employee.employmentStatus === "TERMINATED"
+            ).length;
+
+            elements.totalEmployees.textContent = employees.length;
+            elements.activeEmployees.textContent = activeCount;
+            elements.inactiveEmployees.textContent = inactiveCount;
+            elements.terminatedEmployees.textContent = terminatedCount;
+        }
+
+        function getFilteredEmployees() {
+            const searchTerm = elements.searchInput.value.trim().toLowerCase();
+            const selectedPosition = elements.positionFilter.value;
+            const selectedStatus = elements.statusFilter.value;
+
+            return employees.filter(employee => {
+                const fullName =
+                    `${employee.firstName || ""} ${employee.lastName || ""}`.toLowerCase();
+
+                const searchableText = [
+                    employee.employeeId,
+                    employee.firstName,
+                    employee.lastName,
+                    employee.email,
+                    employee.userName,
+                    employee.phone,
+                    fullName
+                ].join(" ").toLowerCase();
+
+                const matchesSearch =
+                    !searchTerm || searchableText.includes(searchTerm);
+
+                const matchesPosition =
+                    !selectedPosition || employee.position === selectedPosition;
+
+                const matchesStatus =
+                    !selectedStatus || employee.employmentStatus === selectedStatus;
+
+                return matchesSearch && matchesPosition && matchesStatus;
+            });
+        }
+
+        function renderEmployees() {
+            const filteredEmployees = getFilteredEmployees();
+
+            elements.employeeCount.textContent =
+                `${filteredEmployees.length} employee${filteredEmployees.length === 1 ? "" : "s"}`;
+
+            if (filteredEmployees.length === 0) {
+                elements.tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            No employees found.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            elements.tableBody.innerHTML = filteredEmployees.map(employee => {
+                const statusClass = getStatusClass(employee.employmentStatus);
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="employee-name">
+                                ${escapeHtml(employee.firstName)} ${escapeHtml(employee.lastName)}
+                            </div>
+                            <div class="employee-email">
+                                ${escapeHtml(employee.email)}
+                            </div>
+                        </td>
+
+                        <td>${escapeHtml(employee.employeeId)}</td>
+
+                        <td>${escapeHtml(employee.userName)}</td>
+
+                        <td>
+                            <span class="badge position-badge">
+                                ${escapeHtml(formatPosition(employee.position))}
+                            </span>
+                        </td>
+
+                        <td>${escapeHtml(employee.phone)}</td>
+
+                        <td>
+                            <span class="badge ${statusClass}">
+                                ${escapeHtml(formatStatus(employee.employmentStatus))}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="actions">
+                                <button
+                                    class="action-btn"
+                                    data-action="view"
+                                    data-id="${escapeHtml(employee.employeeId)}"
+                                >
+                                    View
+                                </button>
+
+                                <button
+                                    class="action-btn"
+                                    data-action="edit"
+                                    data-id="${escapeHtml(employee.employeeId)}"
+                                >
+                                    Edit
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function showTableLoading() {
+            elements.tableBody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="loading-state">
+                        Loading employees...
+                    </td>
+                </tr>
+            `;
+        }
+
+        function getStatusClass(status) {
+            switch (status) {
+                case "ACTIVE":
+                    return "status-active";
+                case "INACTIVE":
+                    return "status-inactive";
+                case "TERMINATED":
+                    return "status-terminated";
+                default:
+                    return "";
+            }
+        }
+
+        function formatPosition(position) {
+            const positions = {
+                ADMINISTRATOR: "Administrator",
+                RESERVATION_AGENT: "Reservation Agent",
+                AIRPORT_STAFF: "Airport Staff"
+            };
+
+            return positions[position] || position || "—";
+        }
+
+        function formatStatus(status) {
+            const statuses = {
+                ACTIVE: "Active",
+                INACTIVE: "Inactive",
+                TERMINATED: "Terminated"
+            };
+
+            return statuses[status] || status || "—";
+        }
+
+        // --------------------------------------------------
+        // Modal
+        // --------------------------------------------------
+
+        function openCreateModal() {
+    editingEmployeeId = null;
+
+    elements.form.reset();
+
+    elements.modalTitle.textContent = "Add Employee";
+    elements.saveBtn.textContent = "Create Employee";
+
+    elements.employeeIdGroup.style.display = "flex";
+    elements.employeeId.required = true;
+    elements.employeeId.readOnly = false;
+
+    elements.passwordGroup.style.display = "flex";
+    elements.password.required = true;
+
+    elements.employmentStatus.value = "ACTIVE";
+
+    elements.modal.classList.add("show");
+}
+
+        async function openEditModal(employeeId) {
+            try {
+
+                elements.employeeIdGroup.style.display = "flex";
+                elements.employeeId.required = true;
+                elements.employeeId.readOnly = true;
+                elements.passwordGroup.style.display = "none";
+                elements.password.required = false;
+                const employee = await loadEmployeeById(employeeId);
+
+                editingEmployeeId = employee.employeeId;
+
+                elements.form.reset();
+
+                elements.modalTitle.textContent = "Edit Employee";
+                elements.saveBtn.textContent = "Save Changes";
+
+                elements.employeeIdGroup.style.display = "flex";
+                elements.passwordGroup.style.display = "none";
+                elements.password.required = false;
+
+                elements.employeeId.value = employee.employeeId ?? "";
+                elements.firstName.value = employee.firstName ?? "";
+                elements.lastName.value = employee.lastName ?? "";
+                elements.position.value = employee.position ?? "";
+                elements.phone.value = employee.phone ?? "";
+                elements.email.value = employee.email ?? "";
+                elements.username.value = employee.userName ?? "";
+                elements.employmentStatus.value = employee.employmentStatus ?? "ACTIVE";
+
+                elements.modal.classList.add("show");
+
+            } catch (error) {
+                showMessage(error.message, "error");
+            }
+        }
+
+        function closeModal() {
+            elements.modal.classList.remove("show");
+            elements.form.reset();
+            editingEmployeeId = null;
+        }
+
+        // --------------------------------------------------
+        // Form submission
+        // --------------------------------------------------
+
+        async function handleFormSubmit(event) {
+    event.preventDefault();
+
+    const employeeData = {
+        firstName: elements.firstName.value.trim(),
+        lastName: elements.lastName.value.trim(),
+        position: elements.position.value,
+        phone: elements.phone.value.trim(),
+        email: elements.email.value.trim(),
+        userName: elements.username.value.trim(),
+        employmentStatus: elements.employmentStatus.value
+    };
+
+    if (!editingEmployeeId) {
+        const employeeId = Number(elements.employeeId.value);
+        const password = elements.password.value;
+
+        if (!Number.isSafeInteger(employeeId) || employeeId <= 0) {
+            showMessage("Please enter a valid employee ID.", "error");
+            return;
+        }
+
+        if (!password || password.length < 8) {
+            showMessage(
+                "The initial password must contain at least 8 characters.",
+                "error"
+            );
+            return;
+        }
+
+        employeeData.employeeId = employeeId;
+
+        // Temporary compatibility with your current controller.
+        // The backend must hash this password before storing it.
+        employeeData.passwordHash = password;
+
+    } else {
+        employeeData.employeeId = Number(editingEmployeeId);
     }
 
-      document.getElementById("addForm").addEventListener("submit", async function (e) {
-      e.preventDefault();
-      const msg = document.getElementById("msg");
-      msg.style.color = "#b91c1c";
-      msg.textContent = "";
+    setSaving(true);
 
-      const body = {
-        firstName: document.getElementById("firstName").value.trim(),
-        lastName: document.getElementById("lastName").value.trim(),
-        username: document.getElementById("username").value.trim(),
-        password: document.getElementById("password").value
-      };
+    try {
+        if (editingEmployeeId) {
+            await updateEmployee(editingEmployeeId, employeeData);
+            showMessage("Employee updated successfully.", "success");
+        } else {
+            await createEmployee(employeeData);
+            showMessage("Employee created successfully.", "success");
+        }
 
-      try {
-        const res = await fetch("/api/employee-auth/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body)
+        closeModal();
+        await loadEmployees();
+
+    } catch (error) {
+        showMessage(error.message, "error");
+    } finally {
+        setSaving(false);
+    }
+}
+
+        function setSaving(isSaving) {
+            elements.saveBtn.disabled = isSaving;
+            elements.saveBtn.textContent = isSaving
+                ? "Saving..."
+                : editingEmployeeId
+                    ? "Save Changes"
+                    : "Create Employee";
+        }
+
+        // --------------------------------------------------
+        // Utilities
+        // --------------------------------------------------
+
+        function escapeHtml(value) {
+            return String(value ?? "").replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[character]);
+        }
+
+        let messageTimeout;
+
+        function showMessage(message, type) {
+            clearTimeout(messageTimeout);
+
+            elements.message.textContent = message;
+            elements.message.className = `message ${type}`;
+
+            messageTimeout = setTimeout(() => {
+                elements.message.className = "message";
+                elements.message.textContent = "";
+            }, 5000);
+        }
+
+        // --------------------------------------------------
+        // Event listeners
+        // --------------------------------------------------
+
+        elements.addEmployeeBtn.addEventListener("click", openCreateModal);
+
+        document.getElementById("close-modal-btn")
+            .addEventListener("click", closeModal);
+
+        document.getElementById("cancel-btn")
+            .addEventListener("click", closeModal);
+
+        elements.modal.addEventListener("click", event => {
+            if (event.target === elements.modal) {
+                closeModal();
+            }
         });
 
-        if (res.status === 409) {
-          msg.textContent = "This username is already taken.";
-          return;
-        }
-        if (!res.ok) {
-          msg.textContent = "Could not add the employee. Check the information.";
-          return;
-        }
+        elements.form.addEventListener("submit", handleFormSubmit);
 
-        msg.style.color = "#166534";
-        msg.textContent = "Employee added.";
-        e.target.reset();
+        elements.searchInput.addEventListener("input", renderEmployees);
+        elements.positionFilter.addEventListener("change", renderEmployees);
+        elements.statusFilter.addEventListener("change", renderEmployees);
+
+        elements.refreshBtn.addEventListener("click", loadEmployees);
+
+        elements.tableBody.addEventListener("click", async event => {
+            const button = event.target.closest("button[data-action]");
+
+            if (!button) {
+                return;
+            }
+
+            const employeeId = button.dataset.id;
+            const action = button.dataset.action;
+
+            if (action === "view" || action === "edit") {
+                await openEditModal(employeeId);
+
+                if (action === "view") {
+                    elements.modalTitle.textContent = "Employee Details";
+
+                    elements.form.querySelectorAll("input, select").forEach(field => {
+                        field.disabled = true;
+                    });
+
+                    elements.saveBtn.style.display = "none";
+                    document.getElementById("cancel-btn").textContent = "Close";
+                } else {
+                    elements.form.querySelectorAll("input, select").forEach(field => {
+                        field.disabled = false;
+                    });
+
+                    elements.saveBtn.style.display = "";
+                    document.getElementById("cancel-btn").textContent = "Cancel";
+                }
+            }
+        });
+
+        // Initial load
         loadEmployees();
-      } catch (err) {
-        msg.textContent = "Cannot reach the server.";
-      }
     });
-
-    loadEmployees();
 </script>
+
 </body>
 </html>

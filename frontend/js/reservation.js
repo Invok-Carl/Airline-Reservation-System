@@ -157,6 +157,7 @@ document.addEventListener("DOMContentLoaded", () => {
     async function apiRequest(url, options = {}) {
         const response = await fetch(url, {
             ...options,
+            credentials: "same-origin",
             headers: {
                 ...(options.body ? {
                     "Content-Type": "application/json"
@@ -1029,8 +1030,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             showMessage(
                 elements.reviewMessage,
-                response?.message ||
-                    "Reservation created successfully.",
+                `${response?.message || "Reservation created successfully."} ` +
+                `Booking reference: ${response?.booking_reference || "Unavailable"}`,
                 "success"
             );
 

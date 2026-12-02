@@ -53,4 +53,8 @@ public class AuthorizationService {
     public boolean canSeeAircraft(Employee employee){
         return isAdministrator(employee) || isReservationAgent(employee) || isAirportStaff(employee);
     }
+
+    public boolean canChangeReservationStatus(Employee employee){
+        return isAdministrator(employee) || isReservationAgent(employee);
+    }
 }

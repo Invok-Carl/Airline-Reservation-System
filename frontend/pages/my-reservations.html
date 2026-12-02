@@ -1,24 +1,424 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>My Reservations</title>
-    <link rel="stylesheet" href="../css/passenger-pages.css">
-    <script src="../js/my-reservations.js" defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Reservations | Airline Reservation System</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        .reservations-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            margin-bottom: 8px;
+        }
+
+        .reservation-list {
+            display: grid;
+            gap: 18px;
+        }
+
+        .reservation-card,
+        .reservation-details {
+            background: var(--card-background, #fff);
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+
+        .reservation-card-header,
+        .reservation-card-footer,
+        .details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .reservation-card h3 {
+            margin: 0 0 8px;
+        }
+
+        .reservation-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .meta-label {
+            color: #777;
+            font-size: 0.85rem;
+        }
+
+        .meta-value {
+            font-weight: 600;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: #eee;
+            color: #333;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-confirmed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-completed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .reservation-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .reservation-actions button,
+        .details-header button,
+        .segment-remove-button {
+            padding: 9px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .view-button {
+            background: #1769aa;
+            color: white;
+        }
+        .add-segment-section {
+    margin-top: 25px;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.add-segment-section .form-group {
+    margin-bottom: 15px;
+}
+
+.add-segment-section label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.add-segment-section select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.add-segment-section button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 5px;
+    background: #1769aa;
+    color: white;
+    cursor: pointer;
+}
+
+        .cancel-button,
+        .segment-remove-button {
+            background: #dc3545;
+            color: white;
+        }
+
+        .refresh-button {
+            background: #444;
+            color: white;
+        }
+
+        .back-button {
+            background: #eee;
+            color: #333;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .reservation-details {
+            display: none;
+        }
+
+        .reservation-details.active {
+            display: block;
+        }
+
+        .segment-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 14px 0;
+        }
+
+        .segment-card h4 {
+            margin-top: 0;
+        }
+
+        .segment-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+        }
+
+        .details-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .empty-state,
+        .loading-state {
+            text-align: center;
+            padding: 35px 15px;
+            color: #666;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            .reservations-container {
+                padding: 12px;
+            }
+
+            .reservation-card,
+            .reservation-details {
+                padding: 16px;
+            }
+
+            .reservation-card-footer {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .reservation-actions button {
+                flex: 1;
+            }
+        }
+    </style>
 </head>
+
 <body>
-<header class="topbar">
-    <h1>My Reservations</h1>
-    <a href="/pages/passenger-dashboard.html">&larr; Dashboard</a>
-</header>
 
-<main class="container">
-    <h2 class="page-title">Your bookings</h2>
-    <p class="page-sub">All reservations made with your account.</p>
+<!-- Use your existing navigation/header here if applicable. -->
 
-    <div id="list" class="card-list"></div>
-    <div id="state" class="state">Loading reservations...</div>
+<main class="reservations-container">
+
+    <section id="reservation-list-section">
+
+        <div class="page-heading">
+            <h1>My Reservations</h1>
+            <p>View and manage your flight reservations.</p>
+        </div>
+
+        <div id="list-message" class="message hidden"></div>
+
+        <div class="reservation-card-footer">
+            <h2>Your Bookings</h2>
+
+            <button
+                    type="button"
+                    id="refresh-button"
+                    class="refresh-button">
+                Refresh
+            </button>
+        </div>
+
+        <div id="reservations-loading" class="loading-state hidden">
+            Loading your reservations...
+        </div>
+
+        <div id="reservation-list" class="reservation-list"></div>
+
+        <div id="empty-state" class="empty-state hidden">
+            <h3>No reservations found</h3>
+            <p>You haven't made any reservations yet.</p>
+            <a href="reservations.html">Book a flight</a>
+        </div>
+
+    </section>
+
+
+    <!-- Reservation details -->
+
+    <section
+            id="reservation-details-section"
+            class="reservation-details">
+
+        <div class="details-header">
+            <div>
+                <h2>Reservation Details</h2>
+                <p id="details-booking-reference"></p>
+            </div>
+
+            <button
+                    type="button"
+                    id="back-button"
+                    class="back-button">
+                Back to reservations
+            </button>
+        </div>
+
+        <div id="details-message" class="message hidden"></div>
+
+        <div id="details-loading" class="loading-state hidden">
+            Loading reservation details...
+        </div>
+
+        <div id="reservation-detail-content">
+
+            <div class="reservation-meta">
+                <div class="meta-item">
+                    <span class="meta-label">Booking Reference</span>
+                    <span id="detail-reference" class="meta-value">-</span>
+                </div>
+
+                <div class="meta-item">
+                    <span class="meta-label">Reservation Date</span>
+                    <span id="detail-date" class="meta-value">-</span>
+                </div>
+
+                <div class="meta-item">
+                    <span class="meta-label">Status</span>
+                    <span id="detail-status" class="meta-value">-</span>
+                </div>
+
+                <div class="meta-item">
+                    <span class="meta-label">Total Amount</span>
+                    <span id="detail-total" class="meta-value">-</span>
+                </div>
+            </div>
+
+            <h3>Booking Segments</h3>
+
+            <div id="detail-segments"></div>
+
+            <div id="add-segment-section" class="add-segment-section hidden">
+
+                <h3>Add a Booking Segment</h3>
+
+                <p>Add another passenger and flight to this reservation.</p>
+
+                <div id="add-segment-message" class="message hidden"></div>
+
+                <div class="form-group">
+                    <label for="add-segment-passenger">Passenger</label>
+                    <select id="add-segment-passenger">
+                        <option value="">Select passenger</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="add-segment-flight">Flight</label>
+                    <select id="add-segment-flight">
+                        <option value="">Select flight</option>
+                    </select>
+                </div>
+
+                <button type="button" id="load-add-segment-seats">
+                    Load Available Seats
+                </button>
+
+                <div id="add-segment-seat-section" class="hidden">
+
+                    <div class="form-group">
+                        <label for="add-segment-seat">Available Seat</label>
+                        <select id="add-segment-seat">
+                            <option value="">Select seat</option>
+                        </select>
+                    </div>
+
+                    <button type="button" id="confirm-add-segment">
+                        Add Segment
+                    </button>
+
+                </div>
+
+                <div id="add-segment-loading" class="hidden">
+                    Loading...
+                </div>
+
+            </div>
+
+            <div class="details-actions">
+                <button
+                        type="button"
+                        id="cancel-reservation-button"
+                        class="cancel-button">
+                    Cancel Reservation
+                </button>
+            </div>
+
+        </div>
+    </section>
+
 </main>
+
+<script src="../js/my-reservations.js"></script>
 </body>
 </html>

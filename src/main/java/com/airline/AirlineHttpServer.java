@@ -86,7 +86,7 @@ AircraftService aircraftService = new AircraftService(
 
         server.createContext(
                 "/api/reservations",
-                new ReservationController(reservationService, passengerSessionManager)
+                new ReservationController(reservationService, passengerSessionManager, employeeResolver, passengerResolver)
         );
         server.createContext(
                 "/api/tickets",
@@ -109,8 +109,7 @@ AircraftService aircraftService = new AircraftService(
                 new EmployeeManagementService(new EmployeeDAO(), DatabaseConnection::getConnection);
         server.createContext("/api/employees", new EmployeeController(
                 employeeManagementService,
-                employeeResolver,
-                authorizationService
+                employeeResolver
         ));
 
         ObjectMapper objectMapper = new ObjectMapper();

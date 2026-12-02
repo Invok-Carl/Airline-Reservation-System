@@ -50,29 +50,25 @@ public class EmployeeDAO {
         String sql = """
         UPDATE EMPLOYEE
         SET
-            EMPLOYEE_ID = ?,
             FIRST_NAME = ?,
             LAST_NAME = ?,
             EMP_POSITION = ?,
             PHONE = ?,
             EMAIL = ?,
             EMPLOYMENT_STATUS = ?,
-            USERNAME = ?,
-            PASSWORD_HASH = ?
+            USERNAME = ?
         WHERE EMPLOYEE_ID = ?
         """;
 
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setLong(1, employee.getEmployeeId());
-            statement.setString(2, employee.getFirstName());
-            statement.setString(3, employee.getLastName());
-            statement.setString(4, employee.getPosition().toUpperCase());
-            statement.setString(5, employee.getPhone());
-            statement.setString(6, employee.getEmail());
-            statement.setString(7, employee.getEmploymentStatus().toUpperCase());
-            statement.setString(8, employee.getUserName());
-            statement.setString(9, employee.getPasswordHash());
-            statement.setLong(10, employee.getEmployeeId());
+            statement.setString(1, employee.getFirstName());
+            statement.setString(2, employee.getLastName());
+            statement.setString(3, employee.getPosition().toUpperCase());
+            statement.setString(4, employee.getPhone());
+            statement.setString(5, employee.getEmail());
+            statement.setString(6, employee.getEmploymentStatus().toUpperCase());
+            statement.setString(7, employee.getUserName());
+            statement.setLong(8, employee.getEmployeeId());
 
             return statement.executeUpdate() > 0;
         }

@@ -233,6 +233,30 @@ public class ReservationDAO {
         }
     }
 
+    public Reservation getReservationByIdForUpdate(
+            Connection connection,
+            long reservationId
+    ) throws SQLException {
+
+        String sql = """
+        SELECT reservation_id, booking_reference, reservation_date,
+               status, total_amount, created_by
+        FROM reservation
+        WHERE reservation_id = ?
+        FOR UPDATE
+        """;
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, reservationId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return mapResultSetToReservation(resultSet);
+                }
+                return null;
+            }
+        }
+    }
+
     public Reservation getReservationByIdAndCreatedByForUpdate(
             Connection connection,
             long reservationId,
@@ -261,6 +285,26 @@ public class ReservationDAO {
         }
     }
 
+    public boolean updateStatus(
+            Connection connection,
+            long reservationId,
+            String newStatus
+    ) throws SQLException {
+
+        String sql = """
+            UPDATE RESERVATION
+            SET STATUS = ?
+            WHERE RESERVATION_ID = ?
+            """;
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, newStatus);
+            statement.setLong(2, reservationId);
+
+            return statement.executeUpdate() > 0;
+        }
+    }
 
     public void updateTotalAmount(
             Connection connection,
@@ -282,6 +326,34 @@ public class ReservationDAO {
             statement.setBigDecimal(1, additionalFare);
             statement.setLong(2, reservationId);
             statement.setLong(3, accountId);
+
+            int rowsUpdated = statement.executeUpdate();
+
+            if (rowsUpdated != 1) {
+                throw new SQLException(
+                        "Could not update the reservation total."
+                );
+            }
+        }
+    }
+
+    public void updateTotalAmount(
+            Connection connection,
+            long reservationId,
+            BigDecimal additionalFare
+    ) throws SQLException {
+
+        String sql = """
+            UPDATE RESERVATION
+            SET TOTAL_AMOUNT = TOTAL_AMOUNT + ?
+            WHERE RESERVATION_ID = ?
+            """;
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setBigDecimal(1, additionalFare);
+            statement.setLong(2, reservationId);
 
             int rowsUpdated = statement.executeUpdate();
 
@@ -314,6 +386,34 @@ public class ReservationDAO {
             statement.setLong(2, reservationId);
             statement.setLong(3, accountId);
             statement.setBigDecimal(4, amount);
+
+            if (statement.executeUpdate() != 1) {
+                throw new SQLException(
+                        "Could not update the reservation total."
+                );
+            }
+        }
+    }
+
+    public void subtractTotalAmount(
+            Connection connection,
+            long reservationId,
+            BigDecimal amount
+    ) throws SQLException {
+
+        String sql = """
+            UPDATE RESERVATION
+            SET TOTAL_AMOUNT = TOTAL_AMOUNT - ?
+            WHERE RESERVATION_ID = ?
+              AND TOTAL_AMOUNT >= ?
+            """;
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setBigDecimal(1, amount);
+            statement.setLong(2, reservationId);
+            statement.setBigDecimal(3, amount);
 
             if (statement.executeUpdate() != 1) {
                 throw new SQLException(

@@ -49,14 +49,17 @@
 ### api/reservations
 **NOTE:** all operations require a valid session
 
-| Enpoints                                                 | Purpose                                      |
-|----------------------------------------------------------|----------------------------------------------|
-| POST api/reservatoins                                    | create a reservation                         |
-| POST /api/reservations/{id}/segments                     | provide resrvation id for adding segments    |
-| DELETE /api/reservations/{id}/segments/{segmentId}       | delect a segment from reservation            |
-| GET api/flights/{FLIGHT_ID}/seats                        | get all seats for flight specified flight    |
-| GET /api/flights?departureCountry=...&arrivalCountry=... | get flights by departure and arrival country |
-
+| Endpoints                                                    | Purpose                                       |
+|--------------------------------------------------------------|-----------------------------------------------|
+| POST    /api/reservatoins                                    | create a reservation                          |
+| POST    /api/reservations/{id}/segments                      | provide resrvation id for adding segments     |
+| DELETE  /api/reservations/{id}/segments/{segmentId}          | delect a segment from reservation             |
+| GET     /api/flights/{FLIGHT_ID}/seats                       | get all seats for flight specified flight     |
+| GET     /api/flights?departureCountry=...&arrivalCountry=... | get flights by departure and arrival country  |
+| GET	   /api/reservations                                     | List the authenticated account's reservations |
+| GET	   /api/reservations/{id}                                | Get one reservation with its segments         |                                      
+| PATCH   /api/reservations/{id}/cancel    	                   | Cancel a reservation                          |
+| PATCH /api/reservations/{reservationId}/status               | { "status": "CONFIRMED" }                     |
 ```bash
     [{
         "segments": [
@@ -209,3 +212,28 @@
     }
     
 ```    
+# Employee API
+| Enpoints                         | Purpose                |
+|----------------------------------|------------------------|
+| GET	/api/employees               | Retrieve all employees |
+| GET	/api/employees/{employeeId}  | Retrieve one employee  |
+| POST	/api/employees              | Add an employee        |
+| PUT	/api/employees/{employeeId}  | Update an employee     |
+
+
+**NOTE:** ID must be provided during insertions
+
+
+```bash
+Employee {
+        private long employeeId;
+        private String firstName;
+        private String lastName;
+        private String position;
+        private String phone;
+        private String email;
+        private String employmentStatus;
+        private String userName;
+        private String passwordHash;
+    }
+```

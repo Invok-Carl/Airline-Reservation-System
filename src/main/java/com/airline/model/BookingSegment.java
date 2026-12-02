@@ -1,5 +1,8 @@
 package com.airline.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class BookingSegment {
     private long segmentId;
     private long reservationId;
@@ -7,6 +10,8 @@ public class BookingSegment {
     private long flightId;
     private long seatId;
     private long fareId;
+
+
     public BookingSegment(){}
     public BookingSegment(long segmentId, long reservationId,
                               long passengerId, long flightId,

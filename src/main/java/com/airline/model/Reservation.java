@@ -2,6 +2,8 @@ package com.airline.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Reservation {
     private long reservationId;
@@ -10,6 +12,16 @@ public class Reservation {
     private String status;
     private BigDecimal totalAmount;
     private long createdBy;
+
+    private List<BookingSegment> segments = new ArrayList<>();
+
+    public List<BookingSegment> getSegments() {
+        return segments;
+    }
+
+    public void setSegments(List<BookingSegment> segments) {
+        this.segments = segments;
+    }
 
 
     public Reservation(){}

@@ -6,7 +6,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class BookingSegmentDAO {
@@ -149,6 +151,7 @@ public class BookingSegmentDAO {
 
     }
 
+
     public Map<Long, BookingSegment> getBookingSegmentsByReservationId(Connection connection
             , long resrvationId) throws SQLException{
         String sql = """
@@ -169,6 +172,32 @@ public class BookingSegmentDAO {
                 while(resultSet.next()){
                     segs.put(resultSet.getLong("SEGMENT_ID"),
                             mapResultSetToBookingSegment(resultSet));
+                }
+                return segs;
+            }
+        }
+
+    }
+
+    public List<BookingSegment> getBookingSegmentsListByReservationId(Connection connection
+            , long resrvationId) throws SQLException{
+        String sql = """
+                SELECT
+                    SEGMENT_ID,
+                    RESERVATION_ID,
+                    PASSENGER_ID,
+                    FLIGHT_ID,
+                    SEAT_ID,
+                    FARE_ID
+                FROM BOOKING_SEGMENT
+                WHERE RESERVATION_ID = ?
+                """;
+        List<BookingSegment> segs = new ArrayList<>();
+        try(PreparedStatement statement = connection.prepareStatement(sql)){
+            statement.setLong(1, resrvationId);
+            try(ResultSet resultSet = statement.executeQuery()){
+                while(resultSet.next()){
+                    segs.add(mapResultSetToBookingSegment(resultSet));
                 }
                 return segs;
             }

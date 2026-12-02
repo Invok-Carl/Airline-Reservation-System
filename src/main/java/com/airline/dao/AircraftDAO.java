@@ -1,7 +1,6 @@
 package com.airline.dao;
 
 import com.airline.model.Aircraft;
-import oracle.jdbc.proxy.annotation.Pre;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
