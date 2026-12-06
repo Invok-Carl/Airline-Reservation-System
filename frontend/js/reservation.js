@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const API_BASE = "/api";
+    const apiBase = "/api";
 
     const elements = {
         selectedFlightList: document.getElementById("selected-flight-list"),
@@ -196,24 +196,20 @@ document.addEventListener("DOMContentLoaded", () => {
     // Utility functions
     // --------------------------------------------------
 
-    function getProperty(object, camelCase, snakeCase) {
-        return object?.[camelCase] ?? object?.[snakeCase];
-    }
-
     function getPassengerId(passenger) {
         return Number(
-            getProperty(passenger, "passengerId", "passenger_id")
+            passenger.passengerId
         );
     }
 
     function getFlightId(flight) {
         return Number(
-            getProperty(flight, "flightId", "flight_id")
+            flight.flightId
         );
     }
 
     function getSeatId(seat) {
-        const seatId = Number(getProperty(seat, "seatId", "seat_id"));
+        const seatId = Number(seat.seatId);
 
         return Number.isFinite(seatId) && seatId > 0
             ? seatId
@@ -221,12 +217,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function getSeatLabel(seat) {
-        return getProperty(seat, "seatNumber", "seat_number") ?? "Unknown seat";
+        return seat.seatNumber ?? "Unknown seat";
     }
 
     function getPassengerName(passenger) {
-        return `${passenger.firstName ?? passenger.first_name} ` +
-               `${passenger.lastName ?? passenger.last_name}`;
+        return `${passenger.firstName} ` +
+               `${passenger.lastName}`;
     }
 
     function formatDate(dateValue) {
@@ -316,18 +312,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const route = document.createElement("p");
             route.textContent =
-                `${flight.departureAirport ?? flight.departure_airport ?? "Unknown"} → ` +
-                `${flight.arrivalAirport ?? flight.arrival_airport ?? "Unknown"}`;
+                `${flight.departureAirport ?? "Unknown"} → ` +
+                `${flight.arrivalAirport ?? "Unknown"}`;
 
             const date = document.createElement("p");
             date.textContent = formatDate(
-                flight.flightDate ?? flight.flight_date
+                flight.flightDate
             );
 
             const time = document.createElement("p");
             time.textContent =
-                `${formatTime(flight.schedDeparture ?? flight.sched_departure)} - ` +
-                `${formatTime(flight.schedArrival ?? flight.sched_arrival)}`;
+                `${formatTime(flight.schedDeparture)} - ` +
+                `${formatTime(flight.schedArrival)}`;
 
             card.append(title, route, date, time);
             container.appendChild(card);
@@ -340,7 +336,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function loadPassengers() {
         try {
-            const data = await apiRequest(`${API_BASE}/passengers`);
+            const data = await apiRequest(`${apiBase}/passengers`);
 
             passengersFromServer = Array.isArray(data)
                 ? data
@@ -535,8 +531,8 @@ document.addEventListener("DOMContentLoaded", () => {
             option.value = getFlightId(flight);
             option.textContent =
                 `Flight ${getFlightId(flight)}: ` +
-                `${flight.departureAirport ?? flight.departure_airport} → ` +
-                `${flight.arrivalAirport ?? flight.arrival_airport}`;
+                `${flight.departureAirport} → ` +
+                `${flight.arrivalAirport}`;
 
             select.appendChild(option);
         });
@@ -589,7 +585,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
             const data = await apiRequest(
-                `${API_BASE}/flights/${flightId}/available-seats`
+                `${apiBase}/flights/${flightId}/available-seats`
             );
 
             console.log("Available seats response:", data);
@@ -635,10 +631,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (data && Array.isArray(data.availableSeats)) {
             return data.availableSeats;
-        }
-
-        if (data && Array.isArray(data.available_seats)) {
-            return data.available_seats;
         }
 
         throw new Error(
@@ -889,9 +881,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (seatId) {
                     segments.push({
-                        passenger_id: passengerId,
-                        flight_id: flightId,
-                        seat_id: Number(seatId)
+                        passengerId: passengerId,
+                        flightId: flightId,
+                        seatId: Number(seatId)
                     });
                 }
             });
@@ -1019,7 +1011,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
             const response = await apiRequest(
-                `${API_BASE}/reservations`,
+                `${apiBase}/reservations`,
                 {
                     method: "POST",
                     body: JSON.stringify(requestBody)
@@ -1031,7 +1023,7 @@ document.addEventListener("DOMContentLoaded", () => {
             showMessage(
                 elements.reviewMessage,
                 `${response?.message || "Reservation created successfully."} ` +
-                `Booking reference: ${response?.booking_reference || "Unavailable"}`,
+                `Booking reference: ${response?.bookingReference || "Unavailable"}`,
                 "success"
             );
 

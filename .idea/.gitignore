@@ -11,3 +11,6 @@
 
 # Ignore local database configuration
 ../src/main/java/com/airline/util/connection/config/DatabaseConfig.java
+
+# Ignore targer directory
+../src/target/

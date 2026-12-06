@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", () => {
 
     const API_BASE = "/api/reservations";
@@ -163,7 +162,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function getReservationId(reservation) {
         return Number(
-            reservation.reservationId ?? reservation.reservation_id
+            reservation.reservationId
         );
     }
 
@@ -206,11 +205,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 const option = document.createElement("option");
 
                 option.value =
-                    passenger.passengerId ?? passenger.passenger_id;
+                    passenger.passengerId;
 
                 option.textContent =
-                    `${passenger.firstName ?? passenger.first_name} ` +
-                    `${passenger.lastName ?? passenger.last_name}`;
+                    `${passenger.firstName} ` +
+                    `${passenger.lastName}`;
 
                 elements.addSegmentPassenger.appendChild(option);
             });
@@ -219,12 +218,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 const option = document.createElement("option");
 
-                option.value = flight.flightId ?? flight.flight_id;
+                option.value = flight.flightId;
 
                 option.textContent =
                     `Flight ${option.value}: ` +
-                    `${flight.departureAirport ?? flight.departure_airport} → ` +
-                    `${flight.arrivalAirport ?? flight.arrival_airport}`;
+                    `${flight.departureAirport} → ` +
+                    `${flight.arrivalAirport}`;
 
                 elements.addSegmentFlight.appendChild(option);
             });
@@ -269,21 +268,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const seats = Array.isArray(data)
                 ? data
-                : data?.availableSeats ?? data?.available_seats ?? [];
+                : data?.availableSeats ?? [];
 
             elements.addSegmentSeat.innerHTML =
                 '<option value="">Select seat</option>';
 
             seats.forEach(seat => {
 
-                const seatId = seat.seatId ?? seat.seat_id;
+                const seatId = seat.seatId;
 
                 const option = document.createElement("option");
 
                 option.value = seatId;
 
                 option.textContent =
-                    seat.seatNumber ?? seat.seat_number ?? `Seat ${seatId}`;
+                    seat.seatNumber ?? `Seat ${seatId}`;
 
                 elements.addSegmentSeat.appendChild(option);
             });
@@ -361,9 +360,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 {
                     method: "POST",
                     body: JSON.stringify({
-                        passenger_id: passengerId,
-                        flight_id: flightId,
-                        seat_id: seatId
+                        passengerId,
+                        flightId,
+                        seatId
                     })
                 }
             );
@@ -736,7 +735,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const heading = createElement(
                 "h4",
                 "",
-                `Segment ${segment.segmentId ?? segment.segment_id}`
+                `Segment ${segment.segmentId}`
             );
 
             const info = createElement(
@@ -747,19 +746,19 @@ document.addEventListener("DOMContentLoaded", () => {
             info.append(
                 createMetaItem(
                     "Passenger ID",
-                    segment.passengerId ?? segment.passenger_id
+                    segment.passengerId
                 ),
                 createMetaItem(
                     "Flight ID",
-                    segment.flightId ?? segment.flight_id
+                    segment.flightId
                 ),
                 createMetaItem(
                     "Seat ID",
-                    segment.seatId ?? segment.seat_id
+                    segment.seatId
                 ),
                 createMetaItem(
                     "Fare ID",
-                    segment.fareId ?? segment.fare_id
+                    segment.fareId
                 )
             );
 
@@ -780,7 +779,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 removeButton.addEventListener("click", () => {
 
                     const segmentId = Number(
-                        segment.segmentId ?? segment.segment_id
+                        segment.segmentId
                     );
 
                     removeSegment(

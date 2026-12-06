@@ -506,6 +506,7 @@ public class PassengerController implements HttpHandler {
         LocalDate dateOfBirth = requiredDate(body, "dateOfBirth");
 
         String gender = requiredText(body, "gender");
+        gender = gender.toUpperCase();
         String nationality = requiredText(body, "nationality");
         String phone = requiredText(body, "phone");
         String email = requiredText(body, "email");

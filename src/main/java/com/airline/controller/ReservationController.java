@@ -292,9 +292,6 @@ public class ReservationController implements HttpHandler {
 
                 sendJson(exchange, 200, result);
             }else{
-                System.out.println(employeeSession.position());
-                System.out.println(employeeSession.position());
-                System.out.println(employeeSession.position());
                 if(!"ADMINISTRATOR".equals(employeeSession.position()) &&
                 !"RESERVATION_AGENT".equals(employeeSession.position())){
                     throw new IllegalAccessException("You are not allowed to access this");
@@ -792,10 +789,10 @@ public class ReservationController implements HttpHandler {
         if (value == null ||
                 !value.isIntegralNumber() ||
                 !value.canConvertToLong()) {
-
             throw new IllegalArgumentException(
                     "'" + fieldName + "' must be a valid integer."
             );
+
         }
 
         long result = value.asLong();
